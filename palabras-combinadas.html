@@ -87,7 +87,15 @@ const STORE_KEY='chino-automotriz-pendientes-v1-'+(document.location.pathname.en
 let pending={};
 try{const saved=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))pending=saved}catch(e){}
 function persist(){try{localStorage.setItem(STORE_KEY,JSON.stringify(pending))}catch(e){$('pending').textContent='No se puede guardar en este navegador; habilitá almacenamiento local.'}}
-function active(){return cards.map((c,i)=>i).filter(i=>group==='recovery'?recoveryDone[c[0]]!==true:group==='mastery'?!masteryDone.has(i):group==='pending-review'?Object.prototype.hasOwnProperty.call(pending,c[0]):group==='all'||cards[i][2]===group)}
+function active(){
+  return cards.map((c,i)=>i).filter(i=>{
+    const c=cards[i];
+    if(group==='recovery')return recoveryDone[c[0]]!==true;
+    if(group==='mastery')return !masteryDone.has(i);
+    if(group==='pending-review')return Object.prototype.hasOwnProperty.call(pending,c[0]);
+    return group==='all'||c[2]===group;
+  });
+}
 function stats(){
   const count=Object.keys(pending).filter(k=>cards.some(c=>c[0]===k)).length;
   const r=recoveryStats();
